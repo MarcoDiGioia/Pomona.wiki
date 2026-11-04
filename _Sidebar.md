@@ -2,10 +2,13 @@
 
 - [Home](Home)
 - [Wi-Fi](Wi-Fi)
+- [Audio](Audio)
+- [Sleep](Sleep)
 - [How it works](How-it-works)
 - [Troubleshooting](Troubleshooting)
 - [Compatibility](Compatibility)
 - [Certificates](Certificates)
+- [Diagnostics](Diagnostics)
 
 **Project**
 

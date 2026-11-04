@@ -1,6 +1,6 @@
 # Compatibility
 
-**Verified** means a certificate with every check passing after a cold boot is in [`certificates/`](https://github.com/MarcoDiGioia/Pomona/tree/main/certificates). **Probable** means the model has the same T1 (`iBridge1,1`, CPID `0x8002`) and the same boot path, and the T1 itself has been booted from Linux on it by [t1-revive](https://github.com/niconistal/t1-revive), but Pomona has not been reported on it yet.
+**Verified** means a certificate with every check passing after a cold boot is in [`certificates/`](https://github.com/MarcoDiGioia/Pomona/tree/main/certificates). **Should work** means the model has the same T1 (`iBridge1,1`, CPID `0x8002`) and the same boot path, and the T1 itself has been booted from Linux on it by [t1-revive](https://github.com/niconistal/t1-revive), but Pomona has not been reported on it yet.
 
 ## Models
 
@@ -15,7 +15,7 @@ Each model is in one of these states. The table is generated from the certificat
 | Model | Machine | Status | Reports | People |
 | --- | --- | --- | --- | --- |
 | MacBookPro13,2 | 13", 2016, four Thunderbolt ports | 🟡 Should work | 0 | 0 |
-| MacBookPro13,3 | 15", 2016 | 🟡 Should work | 0 | 0 |
+| MacBookPro13,3 | 15", 2016 | 🟢 Tested by the community | 1 | 1 |
 | MacBookPro14,2 | 13", 2017, four Thunderbolt ports | 🟡 Should work | 0 | 0 |
 | MacBookPro14,3 | 15", 2017 | ✅ Verified | 2 | 1 |
 <!-- models:end -->
@@ -43,10 +43,11 @@ Camera and light sensor need nothing beyond the T1 boot, so they are expected to
 Generated from [`certificates/`](https://github.com/MarcoDiGioia/Pomona/tree/main/certificates), newest first.
 
 <!-- reports:start -->
-| Date | Model | Distribution | Kernel | Desktop | Mac firmware | EmbeddedOS | Pomona | Reported by | Result |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-10-29 | MacBookPro14,3 | Ubuntu 26.04.1 LTS | 7.0.0-42-generic | ubuntu:GNOME | 529.140.2.0.0 | 910 | 0.8.0 | @MarcoDiGioia | ✅ Working · verified |
-| 2026-10-29 | MacBookPro14,3 | Ubuntu 26.04.1 LTS | 7.0.0-42-generic | ubuntu:GNOME | 529.140.2.0.0 | 910 | 0.3.0 | @MarcoDiGioia | ✅ Working · verified |
+| Date | Model | Distribution | Kernel | Desktop | Mac firmware | EmbeddedOS | Pomona | Made to work by Pomona | Reported by | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-03 | MacBookPro13,3 | Ubuntu 26.04.1 LTS | 7.0.0-30-generic | ubuntu:GNOME | 529.120.1.0.0 | 910 | 0.10.0 | n/a | @jisongkun | ✅ Working |
+| 2026-10-29 | MacBookPro14,3 | Ubuntu 26.04.1 LTS | 7.0.0-42-generic | ubuntu:GNOME | 529.140.2.0.0 | 910 | 0.8.0 | n/a | @MarcoDiGioia | ✅ Working · verified |
+| 2026-10-29 | MacBookPro14,3 | Ubuntu 26.04.1 LTS | 7.0.0-42-generic | ubuntu:GNOME | 529.140.2.0.0 | 910 | 0.3.0 | n/a | @MarcoDiGioia | ✅ Working · verified |
 <!-- reports:end -->
 
 ## Wi-Fi (Broadcom BCM43602)
@@ -65,18 +66,39 @@ The same four models carry the Broadcom BCM43602 Wi-Fi card (`14e4:43ba`, driver
 Wi-Fi certificates received, newest first:
 
 <!-- wifi-reports:start -->
-| Date | Model | Distribution | Kernel | Desktop | Mac firmware | Wi-Fi card | Pomona | Reported by | Result |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-10-29 | MacBookPro14,3 | Ubuntu 26.04.1 LTS | 7.0.0-42-generic | ubuntu:GNOME | 529.140.2.0.0 | 106b:0173 | 0.9.0 | @MarcoDiGioia | ✅ Working · verified |
+| Date | Model | Distribution | Kernel | Desktop | Mac firmware | Wi-Fi card | Pomona | Made to work by Pomona | Reported by | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-10-29 | MacBookPro14,3 | Ubuntu 26.04.1 LTS | 7.0.0-42-generic | ubuntu:GNOME | 529.140.2.0.0 | 106b:0173 | 0.9.0 | n/a | @MarcoDiGioia | ✅ Working · verified |
 <!-- wifi-reports:end -->
+
+## Audio (Cirrus Logic CS8409)
+
+The same four models have a Cirrus Logic CS8409 sound chip (`10138409`). The kernel's own driver leaves the speakers silent; `pomona audio fix` installs the community driver [snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro) through DKMS. **Verified** and **Tested by the community** mean the same as above, for the audio module (`pomona audio certify`). **Should work** means the driver knows the model's amplifiers but nobody has sent an audio certificate yet. See [audio.md](Audio).
+
+<!-- audio-models:start -->
+| Model | Machine | Status | Reports | People |
+| --- | --- | --- | --- | --- |
+| MacBookPro13,2 | 13", 2016, four Thunderbolt ports | 🟡 Should work | 0 | 0 |
+| MacBookPro13,3 | 15", 2016 | 🟡 Should work | 0 | 0 |
+| MacBookPro14,2 | 13", 2017, four Thunderbolt ports | 🟡 Should work | 0 | 0 |
+| MacBookPro14,3 | 15", 2017 | 🟡 Should work | 0 | 0 |
+<!-- audio-models:end -->
+
+Audio certificates received, newest first:
+
+<!-- audio-reports:start -->
+| Date | Model | Distribution | Kernel | Desktop | Mac firmware | Sound chip | Pomona | Made to work by Pomona | Reported by | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | | | |
+<!-- audio-reports:end -->
 
 ## Adding your Mac
 
 1. Install Pomona and **shut down** (a restart does not reset the T1), then power on into Linux.
-2. Open Pomona, go to the **Report** page (Touch Bar) or the **Wi-Fi** page, press **Create certificate**, then **Share with the community**.
+2. Open Pomona, go to the **Report** page (Touch Bar), the **Wi-Fi** page or the **Audio** page, press **Create certificate**, then **Share with the community**.
 3. Your browser opens a GitHub issue with the certificate already filled in. Check it and press **Submit new issue** (you need a GitHub account).
 
-A robot checks the certificate and opens a pull request that adds it to the table; once it is merged, your Mac appears here. From a terminal: `pomona certify` (Touch Bar) or `pomona wifi certify` (Wi-Fi), then `pomona share`.
+A robot checks the certificate and opens a pull request that adds it to the table; once it is merged, your Mac appears here. From a terminal: `pomona certify` (Touch Bar), `pomona wifi certify` (Wi-Fi) or `pomona audio certify` (audio), then `pomona share`.
 
 A certificate that fails is just as useful: it says which step breaks on which machine. Certificates contain only the Mac model, firmware versions, distribution, kernel, desktop and the result of each check, never serial numbers, MAC addresses or network names.
 

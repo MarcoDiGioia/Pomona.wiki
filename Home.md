@@ -4,21 +4,22 @@
 
 **Linux grows well on your Mac.**
 
-*I wrote Pomona to get my own MacBook Pro working on Linux. I'm sharing it in case it helps you too.*
+Pomona makes the hardware of the 2016–2017 MacBook Pro with Touch Bar work on Linux, and tells you what works and what Pomona did about it. It is an app plus a command-line tool, built from independent modules. None of it touches macOS or the Mac's firmware.
 
-On a 2016–2017 MacBook Pro with Touch Bar, Linux usually leaves the **Touch Bar dark**, finds **no FaceTime camera** and ignores the **ambient light sensor**. Pomona turns all three on, at every start, without touching macOS or the Mac's firmware.
+## What it fixes
 
-The same Macs have a Broadcom Wi-Fi card that often **sees networks but rejects every connection**. Pomona fixes that too: one click installs the missing board file (downloaded when you run it) and settings, with a backup and an undo.
+| On these Macs, Linux usually… | What Pomona does |
+| --- | --- |
+| leaves the **Touch Bar dark**, finds **no FaceTime camera** and ignores the **ambient light sensor** | These three sit behind Apple's T1 chip, which Linux never starts. Pomona starts it at every boot from the firmware macOS keeps on the EFI partition, then hands its devices to the kernel drivers. You get Esc, F1–F12 and the special keys on the Touch Bar, a camera that any video-call app can use, and automatic screen brightness. |
+| has a **Wi-Fi card (Broadcom BCM43602) that sees networks but rejects every connection** | The card needs a board file that Linux does not ship. One click installs it (downloaded when you run the fix, after you agree) with the settings the card needs. Every changed file is backed up first and the fix can be undone. |
+| has **silent speakers** (Cirrus Logic CS8409 sound chip) | The kernel's driver does not know the Mac's amplifiers. Pomona builds the community Mac driver with DKMS, from the exact source of your kernel, and rebuilds it at every kernel update. |
+| **hangs when the Mac goes to sleep** and never wakes up | Pomona reads the system journal to find earlier boots that ended asleep and can turn suspend off, and back on. |
 
-With Pomona you get:
+Each module is optional and only offers what your Mac needs.
 
-- a working **Touch Bar**, with Esc, F1–F12 and the special keys (brightness, volume, media);
-- the **FaceTime camera**, usable in any video-call or camera app;
-- **automatic screen brightness** from the light sensor;
-- a **Wi-Fi card that connects** (Broadcom BCM43602), with every changed file backed up first;
-- an app to check that everything works, choose what the Touch Bar shows (also per application), fix the Wi-Fi and create a compatibility certificate.
+## Know what works
 
-Pomona is named after the Roman goddess of orchards and fruit trees.
+Pomona does not just apply fixes, it records them. The **Report** page runs the checks of every module and writes a **compatibility certificate**: what is working now, what Pomona made work, what already worked before Pomona touched anything, and what still fails. You can share it with the community to grow the [compatibility table](Compatibility), and if a page of the app misjudges your Mac, you can send a [diagnostic](Diagnostics) so that the check gets fixed. Nothing is sent without you pressing *Submit* on GitHub, and nothing in a certificate identifies you or your Mac.
 
 ## Installation
 
@@ -38,7 +39,7 @@ sudo apt install ./pomona_*_amd64.deb
 
 The Touch Bar, camera and light sensor turn on right away, and from now on at every start.
 
-No Wi-Fi yet? That is the usual case on a new Linux install on these Macs, and you have two options:
+If the Wi-Fi card is the one that does not work, the Wi-Fi fix needs a connection once, and you have two options:
 
 - **Connect temporarily with a cable** (or your phone's USB tethering): Pomona downloads what it needs over it, the Wi-Fi fix takes a minute, then you can unplug.
 - **Prepare a USB stick on another computer** with the `.deb` and the Wi-Fi board file, and install from the stick (`sudo apt install /path/to/pomona_*_amd64.deb`; Pomona's dependencies are part of a standard Ubuntu desktop). In the app, *I have the file…* uses the file from the stick.
@@ -68,22 +69,23 @@ The installer adds what it needs with your package manager (apt, dnf, pacman or 
 - Installed as a package: `sudo apt remove pomona`
 - Installed with `install.sh`: `sudo ./uninstall.sh`
 
-Removing Pomona does not undo the Wi-Fi fix, so the Wi-Fi keeps working. To go back first: `sudo pomona wifi undo`.
+Removing Pomona does not undo the Wi-Fi fix or the sound driver: they stay in place, so the Wi-Fi and the speakers keep working. To go back first: `sudo pomona wifi undo` and `sudo pomona audio undo`.
 
 ## Using Pomona
 
-Open **Pomona** from the applications menu.
+Open **Pomona** from the applications menu. The pages are listed in the sidebar on the left.
 
 | Page | What you do there |
 | --- | --- |
-| **Setup** | See every step, from the Mac model to the start at boot. Steps already done are marked as done; anything missing has a button that fixes it. |
-| **Customize** | Choose what the Touch Bar shows (Esc only, F1–F12 or special keys), whether holding Fn swaps them, when it dims, and a different set for each application. |
+| **Setup** | See every step, from the Mac model to the start at boot, plus the **Sleep** step. Steps already done are marked as done; anything missing has a button that fixes it. |
 | **Wi-Fi** | The state of your Wi-Fi first; on Macs with the Broadcom card, also what is missing, a button to fix it, undo and a Wi-Fi certificate. |
+| **Audio** | Whether the speakers work; on Macs with the Cirrus Logic CS8409, a button that installs the Mac sound driver, undo and an audio certificate. |
 | **Report** | Create a compatibility certificate for your Mac and share it. |
+| **Touch Bar** | Choose what the Touch Bar shows (Esc only, F1–F12 or special keys), whether holding Fn swaps them, when it dims, and a different set for each application. |
 
 Every page ends with a **Hardware** group that lists the components it is about (model, firmware, chip, driver, kernel).
 
-Per-application key sets work on GNOME: after installing, log out and back in once, then enable the extension from the **Customize** page.
+Per-application key sets work on GNOME: after installing, log out and back in once, then enable the extension from the **Touch Bar** page.
 
 From the terminal:
 
@@ -95,7 +97,14 @@ From the terminal:
 | `sudo pomona wifi fix` | installs the Wi-Fi board file and settings (then restart) |
 | `sudo pomona wifi undo` | puts back the files the fix replaced |
 | `pomona wifi certify` | creates the Wi-Fi compatibility certificate |
+| `pomona audio status` | shows whether the Mac sound driver is in use |
+| `sudo pomona audio fix` | downloads and builds the Mac sound driver with DKMS (then restart) |
+| `sudo pomona audio undo` | removes it: the kernel's own driver is used again |
+| `pomona audio certify` | creates the audio compatibility certificate |
 | `pomona share` | opens your certificate as a pre-filled GitHub report, to add your Mac to the table |
+| `pomona sleep status` | shows whether suspend is on and how many earlier boots ended while the Mac was asleep |
+| `sudo pomona sleep disable` | turns suspend off on a Mac that does not wake up from it (`enable` turns it back on) |
+| `pomona diagnose MODULE works\|broken` | Pomona got it wrong? Sends what it checked as a pre-filled GitHub report |
 | `sudo pomona start` | turns everything on again (for example after unplugging something) |
 
 The app is available in English, Italian, German, French, Spanish, Portuguese, Dutch and Polish.
@@ -106,25 +115,32 @@ The app is available in English, Italian, German, French, Spanish, Portuguese, D
 | --- | --- |
 | MacBook Pro 15" 2017 (MacBookPro14,3) | ✅ Verified |
 | MacBook Pro 13" 2017 with Touch Bar (MacBookPro14,2) | 🟡 Should work |
-| MacBook Pro 15" 2016 (MacBookPro13,3) | 🟡 Should work |
+| MacBook Pro 15" 2016 (MacBookPro13,3) | 🟢 Tested by the community |
 | MacBook Pro 13" 2016 with Touch Bar (MacBookPro13,2) | 🟡 Should work |
 
-✅ Verified: tested by the maintainer. 🟢 Tested by the community: a user sent a working certificate. 🟡 Should work: same chip, nobody has reported yet. Verified on Ubuntu 26.04. The same four models carry the Wi-Fi card, with their own table. Details and how to add your Mac: [docs/compatibility.md](Compatibility).
+✅ Verified: tested by the maintainer. 🟢 Tested by the community: a user sent a working certificate. 🟡 Should work: same chip, nobody has reported yet. Verified on Ubuntu 26.04. The same four models carry the Wi-Fi card and the CS8409 sound chip, each with its own table. Details and how to add your Mac: [docs/compatibility.md](Compatibility).
 
-**Does it work on your Mac? Tell us.** After a full shutdown and power-on, open the **Report** page, press **Create certificate** and then **Share with the community**. Your browser opens a GitHub page with the certificate already filled in; press *Submit new issue* and your Mac is added to the table. It contains no serial numbers or personal data. How it works: [docs/certificates.md](Certificates).
+**Does it work on your Mac? Tell us.** After a full shutdown and power-on, open the **Report** page, press **Create certificate** and then **Share with the community**. Your browser opens a GitHub page with the certificate already filled in; press *Submit new issue* and your Mac is added to the table. It contains no serial numbers or personal data. What a certificate says, including what Pomona fixed and what already worked: [docs/certificates.md](Certificates).
 
 ## Documentation
 
 - [How Pomona works](How-it-works): the technical details.
 - [Wi-Fi](Wi-Fi): what the fix changes, the MAC address, undo.
+- [Audio](Audio): the Mac sound driver, why it is built from the exact kernel source, kernel updates, undo.
+- [Sleep](Sleep): detecting a Mac that does not wake up, and turning suspend off.
 - [Troubleshooting](Troubleshooting)
 - [Compatibility](Compatibility)
 - [Compatibility certificates](Certificates)
+- [Diagnostics](Diagnostics): when Pomona says something is broken and it works, or the other way round.
 - [Contributing and translations](Contributing)
+
+## Background
+
+Pomona started as a personal project to get one MacBook Pro 15" 2017 fully working on Linux, and grew module by module as each missing piece turned up: first the T1 (Touch Bar, camera, light sensor), then Wi-Fi, sound and sleep. The certificates and diagnostics exist because the Macs differ in small ways and only the people who own them can say what works.
 
 ## Credits
 
-Pomona builds on the research of [t1-revive](https://github.com/niconistal/t1-revive), [t1bridge](https://github.com/standardagents/t1bridge) and the [libimobiledevice](https://libimobiledevice.org) project. The Wi-Fi board file is a community-shared configuration for the card, downloaded and not redistributed. Details in [THIRD_PARTY_NOTICES.md](Third-party-notices) and [data/wifi/README.md](https://github.com/MarcoDiGioia/Pomona/blob/main/data/wifi/README.md).
+Pomona builds on the research of [t1-revive](https://github.com/niconistal/t1-revive), [t1bridge](https://github.com/standardagents/t1bridge) and the [libimobiledevice](https://libimobiledevice.org) project. The sound driver is [snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro) by David Johnston. The Wi-Fi board file is a community-shared configuration for the card, downloaded and not redistributed. Details in [THIRD_PARTY_NOTICES.md](Third-party-notices) and [data/wifi/README.md](https://github.com/MarcoDiGioia/Pomona/blob/main/data/wifi/README.md).
 
 ## Legal
 
@@ -132,7 +148,7 @@ Pomona builds on the research of [t1-revive](https://github.com/niconistal/t1-re
 
 - Pomona is **not affiliated with, endorsed or sponsored by Apple Inc.** Apple, Mac, MacBook, Touch Bar, FaceTime and macOS are trademarks of Apple Inc., and Broadcom is a trademark of Broadcom Inc.; they are used here only to describe compatible hardware.
 - Pomona **contains and distributes no Apple software**, and changes nothing in macOS or in the Mac's firmware. The Wi-Fi board file is not part of Pomona: it is downloaded from its community source when you run the Wi-Fi fix (see [LEGAL.md](Legal#the-wi-fi-board-file)).
-- It collects no personal data. It makes a network connection only when you run the Wi-Fi fix, to download the board file.
+- It collects no personal data. It makes a network connection only when you run the Wi-Fi or the audio fix, to download the board file or the driver sources.
 
 Full text: [LEGAL.md](Legal).
 
